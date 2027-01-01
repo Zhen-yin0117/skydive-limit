@@ -1,10 +1,8 @@
-https://github.com/user-attachments/assets/4799d90c-2d09-43e5-991b-682129541834
+https://github.com/user-attachments/assets/75a7309e-9f27-4d87-a0dd-f02c44ab6f0a
 
 # Skydive Limit
 
-同样是点中 20 个目标，Skydive 在两轮测试里都全对了。目标同时出现时，从第一击到最后一击只用了 **1.912 秒**。改成逐个出现，就用了 **8.647 秒**。
-
-你的 Skydive 能有多快？
+你的 Skydive 到底有多强？选一项挑战最快纪录，或用「自动」一口气跑完八项。想试试极限，就去爬无尽天梯，看看自己的 Skydive 能排第几。
 
 **[打开 Skydive Limit](https://rift-limit-skydive.electtide8.chatgpt.site/)** · 首页直接开始是练习。要参加排名，请先点右上角的「排行榜」。
 
@@ -13,7 +11,7 @@ https://github.com/user-attachments/assets/4799d90c-2d09-43e5-991b-682129541834
 
 人类一侧按 [MacKenzie 等人的鼠标指向实验（CHI 1991，第 164 页）](https://www.yorku.ca/mack/p161-mackenzie.pdf#page=4) 中的平均用时 674 毫秒模拟。Skydive 一侧回放早期版本中目标同时出现的一轮实测，19 个命中间隔平均约 101 毫秒。两者相差约 6.7 倍。任务和设备不同，这个数字仅供比较操作节奏。
 
-两轮 Skydive 回放都从首次命中计到最后一次命中。后半段是用脚本操作本地网页的录屏。
+视频开头的 Skydive 从首次命中到点完 20 个目标用了 1.912 秒。八项挑战为脚本操作演示，排行榜为本地录屏。
 
 </details>
 

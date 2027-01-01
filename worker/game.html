@@ -1,0 +1,865 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Skydive Limit</title>
+<style>*{box-sizing:border-box}
+:root{--blue:#1261ce;--line:#dce5f1;--quiet:#50637c;--ice:#edf5ff}
+body{margin:0;background:#fff;color:#142a44;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+main{width:min(94vw,1220px);margin:auto;padding-bottom:28px}
+header,.row,.bar,.controls,.entry,#categories,#tabs{display:flex;align-items:center;gap:12px}
+header{min-height:72px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.logo{font-size:23px;font-weight:700;letter-spacing:-.9px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.logo span,.cyan,.mono,summary,#ranking,#home{color:var(--blue)}
+.logo svg{width:35px;margin-right:5px}
+#status{visibility:hidden;font-size:0}
+.end,.info{margin-left:auto}.sp,.entry{justify-content:space-between}
+button,select{font:inherit;font-weight:550;color:#213c5c;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 17px;cursor:pointer}
+button:hover,button:focus-visible,select:hover{color:var(--blue);background:#e8f2ff;border-color:#a4c9f9}
+button:disabled{opacity:.55}
+select{appearance:none;padding-right:34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23506582' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.go,#join{border:0;background:var(--blue);color:white;border-radius:24px;padding:10px 24px;white-space:nowrap}.go:hover,#join:hover{background:#084aa9}
+.bare,.info,#closeInfo{border:none;padding:6px 10px;background:transparent}
+#net{font-size:14px;color:var(--quiet)}#ranking{background:var(--ice);padding:7px 16px;border-radius:26px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,40px);letter-spacing:-.04em}h2{font-size:25px}h3{font-size:21px}
+.hero{text-align:center;margin:28px 0 24px}.hero p,.notice,small,th,.ladder p,aside p{color:var(--quiet)}
+.entry,.guide,.standing{background:linear-gradient(105deg,#f0f7ff,#e4f0ff);padding:16px 24px;border-radius:18px}
+.entry strong{color:#123f81;margin-right:10px}
+.settings{margin:22px 0;gap:22px}.settings label{display:flex;gap:10px;align-items:center}
+.tests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile,.panel,#rows details{background:white;border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 3px 12px #214f8610}
+.tile{display:grid;gap:14px}.tile:hover{border-color:#accdf9}
+.tile canvas{width:100%;border-radius:12px}
+.mono{font-size:15px;font-weight:600;margin-right:11px;font-variant-numeric:tabular-nums}
+.info{display:grid;place-items:center;width:36px;height:36px;color:#6684a8}
+.info span{font:italic bold 16px/18px Georgia;border:1.5px solid currentColor;width:20px;height:20px;border-radius:50%}
+.actions button{width:100%;border:0;border-radius:23px;background:var(--ice);color:#105abe}
+.actions button:hover{background:#d7eaff}
+dialog{width:min(500px,93vw);max-height:88dvh;border-radius:24px;border:none;color:inherit;padding:24px 28px;box-shadow:0 16px 65px #1c395535}
+dialog::backdrop{background:#1d39574a;backdrop-filter:blur(4px)}
+dialog h3{font-size:16px;margin:14px 0 3px;color:var(--blue)}#closeInfo{font-size:24px}
+[hidden]{display:none!important}
+.bar,.controls,#tabs,#categories{flex-wrap:wrap;margin:16px 0}
+.arena{width:min(100%,calc((100dvh - 240px)*2.2));margin:auto}
+.cover{position:relative}#field{width:100%;display:block;touch-action:none;cursor:crosshair;border-radius:18px;outline:1px solid var(--line)}
+.cover aside{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:19px;text-align:center;background:#f3f7fc;border-radius:18px;padding:22px}
+aside p{max-width:650px;font-size:18px}aside h2{font-size:32px}#examples{object-fit:contain}.notice{font-size:15px}
+#meter,#time{font-size:20px;color:var(--blue);font-variant-numeric:tabular-nums}
+.ladder{max-width:990px;margin:auto}.ladder p{margin:12px 0}
+#categories{border-bottom:1px solid var(--line)}#categories button{border-radius:0;border:0;border-bottom:3px solid transparent}
+#categories [aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+#tabs button{border-radius:23px;padding:6px 15px}
+#tabs [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.standing{padding:24px}.standing strong{font-size:clamp(21px,3vw,32px);color:#104c9f}.standing .row{flex-wrap:wrap}
+.panel,.guide,#rows details{margin-bottom:14px}
+summary{cursor:pointer;font-weight:600}summary span{float:right;color:var(--quiet)}
+.scroll,.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.self,.logline.on{background:var(--ice);color:var(--blue)}
+#rows .panel{border:none;box-shadow:none;padding:6px 0}
+.controls input{flex:1;accent-color:var(--blue)}#log{max-height:300px;overflow:auto}.logline{width:100%;text-align:left;font-size:14px}
+@media(max-width:1020px){.tests{grid-template-columns:repeat(2,minmax(0,1fr))}.tile canvas{max-height:108px;object-fit:contain;background:#f3f7fc}.arena{width:100%}.cover:has(aside){min-height:420px}}
+@media(max-width:720px){header,.settings,.bar,.panel.row{flex-wrap:wrap;gap:7px}header{margin-bottom:12px;padding:10px 0}#net{order:6;width:100%;text-align:right;padding:0}#ranking{margin-left:auto}.logo{font-size:18px}.logo svg{width:26px}.bare,#ranking{padding:5px 7px;font-size:14px}.hero{margin:16px 0}.entry{display:block;padding:16px}#join{margin-top:10px}.settings{gap:10px}.settings label,.settings select{font-size:14px}#all{width:100%}.tile{padding:12px;gap:9px}.tests{gap:10px}.tile h3{font-size:18px}.mono{font-size:14px;margin-right:6px}.cover aside{gap:10px;padding:12px}aside p{font-size:16px}aside h2{font-size:23px}#categories{gap:0}#categories button{padding:10px}.standing{padding:14px}summary span{float:none;display:block}td,th{font-size:14px;padding:8px}}
+@media(max-width:360px){.tests{grid-template-columns:1fr}}
+#demo{display:block;width:min(100%,590px);height:auto;max-height:115px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:16px}
+.cover:has(#demo){min-height:485px}.cover aside{gap:12px}.cover:has(#demo)>#field{visibility:hidden}
+#demoText{font-size:16px;font-weight:600;color:#174d90}#time{font-variant-numeric:tabular-nums}#meter{font-size:17px}
+@media(max-width:720px){.cover:has(#demo){min-height:540px}.cover aside{padding:12px}.cover aside .notice{font-size:14px}}
+</style>
+<main><header><div class=logo><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#1769e0"/><path d="M7 13 Q18 2 29 13 L18 29Z" fill="#fff"/><path d="M12 10L18 29L24 10Z" fill="#a9d4ff"/></svg>Skydive <span>Limit</span></div><span class=end id=status></span><button id=net class=bare type=button aria-pressed=true title="Cloudflare 零字节 HTTPS 请求 · 每 5 秒采样 · 点击关闭，不上传测试数据">网络延迟 · 测量中</button><button class=bare id=ranking>排行榜</button><button class=bare id=history>记录</button><button class=bare id=home>首页</button><button class=bare title="全屏" id=full>⛶</button></header><div id=app></div></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),app=$('app'),A='#00875a',B='#1769e0',R='#dc334b',V='#8246d7',O='#d88a00',W='#142c48',tau=2*Math.PI
+const width=1200,height=540,origin={x:600,y:270},dist=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y)
+const num=x=>String(x).padStart(2,'0'),fmt=t=>(t/1000).toFixed(2)+'s',pct=(a,b)=>b?Math.round(100*a/b)+'%':'—'
+const median=a=>{a=[...a].sort((x,y)=>x-y);return a.length?(a[Math.floor(a.length/2)]+a[Math.floor((a.length-1)/2)])/2:0}
+function roll(){return Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'0')}
+function random(key){let s=314159;for(let z of key)s=Math.imul(s^z.charCodeAt(0),16777619);return ()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296}}
+function line(c,a,b,col,w=1){c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
+function circle(c,x,y,r,col,w=0,start=0,len=tau){c.beginPath();c.arc(x,y,r,start,start+len);if(w){c.lineWidth=w;c.strokeStyle=col;c.stroke()}else{c.fillStyle=col;c.fill()}}
+function box(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function label(c,t,x,y,col,size=15){c.fillStyle=col;c.textAlign='center';c.font='bold '+size+'px monospace';c.fillText(t,x,y)}
+function drone(c,p,r=22,col=B){
+ circle(c,p.x,p.y,r,col+'24');circle(c,p.x,p.y,r-2,col,3);circle(c,p.x,p.y,r*.4,col)
+}
+function city(c,w,h){box(c,0,0,w,h,'#f3f7fc')}
+function symbol(c,x,y,v,r){
+ c.save();c.translate(x,y);c.strokeStyle=[B,V,O,A][v];c.lineWidth=4
+ if(v===0)circle(c,0,0,r,B,4)
+ if(v===1)c.strokeRect(-r,-r,2*r,2*r)
+ if(v===2){c.beginPath();c.moveTo(0,-r-2);c.lineTo(r,r);c.lineTo(-r,r);c.closePath();c.stroke()}
+ if(v===3){line(c,{x:-r,y:0},{x:r,y:0},A,5);line(c,{x:0,y:-r},{x:0,y:r},A,5)}
+ c.restore()
+}
+function glyph(c,x,y,kind,r,col){
+ circle(c,x,y,r,col,3,(kind%4)*tau/4+.48,tau-.96)
+ if(kind<4)circle(c,x,y,r*.31,W)
+}
+let measuring=true,request=null,lastSample=null
+try{measuring=localStorage.limitLatency!=='off'}catch{}
+const monitor=$('net')
+function netLabel(text){
+ monitor.textContent='网络延迟 · '+text
+ monitor.setAttribute('aria-pressed',String(measuring))
+ monitor.title=measuring?'Cloudflare 零字节 HTTPS 请求，每 5 秒采样。不是 Skydive 服务延迟。点击关闭':'点击开启 Cloudflare 测速'
+}
+async function measure(){
+ if(!measuring||request||document.hidden)return
+ const controller=new AbortController(),stamp=performance.now()
+ request=controller
+ const alarm=setTimeout(()=>controller.abort(),3500)
+ let ms=null
+ try{
+ const res=await fetch('https://speed.cloudflare.com/__down?bytes=0',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
+ if(res.ok){await res.arrayBuffer();ms=Math.round(performance.now()-stamp)}
+ }catch{}finally{clearTimeout(alarm)}
+ if(controller!==request)return
+ request=null
+ if(!measuring||document.hidden)return
+ lastSample={ms,at:Date.now()}
+ netLabel(ms===null?'不可用':ms+' ms')
+ if(live&&b.network)b.network.push({t:now(),ms})
+}
+monitor.onclick=()=>{
+ measuring=!measuring;lastSample=null;request?.abort();request=null
+ try{localStorage.limitLatency=measuring?'on':'off'}catch{}
+ netLabel(measuring?'测量中':'已关闭')
+ if(measuring)measure()
+ monitor.blur()
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&measuring){netLabel('测量中');measure()}})
+const names=['换位','反应','记忆','追击','分屏','拖动','抑制','搜索']
+const tone=[B,B,B,B,B,B,B,B],starts=[1,2,4,2,4,1,2,3]
+const laneWidths=[34,28,22,17,12,8]
+const scales=[
+ ['移位 35%','移位 55%','移位 75%','重排两次','重排三次','重排四次'],
+ [800,700,625,550,475,400].map(x=>x+' ms'),
+ [64,100,150,200,256,320].map(x=>x+' 点'),
+ ['慢速','匀速','缓加速','绕圈','变向','闪隐'],
+ ['8 个绿靶','10 个绿靶','12 个绿靶','14 个绿靶','16 个绿靶','18 个绿靶'],
+ laneWidths.map(x=>'通道宽 '+x),
+ ['禁击','反向','换色','多次反向','多次换色','混合突变'],
+ [72,98,128,162,242,338].map(x=>x+' 个圆环')]
+let rounds=1;let seed='练习',manual=0,variant=0,S,b,k,l,live=false,raf,timer,ctx,start,mode='home',state,rng,storeOK=true,token=0
+const variants=['原位点击']
+const clamp=(x,a,z)=>Math.max(a,Math.min(z,x)),sum=a=>a.reduce((x,y)=>x+y,0)
+const rnd=n=>Math.floor(rng()*n), pick=a=>a[rnd(a.length)],copy=a=>JSON.parse(JSON.stringify(a))
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function grid(nx,ny,x=0,y=0,w=1200,h=540){return Array.from({length:nx*ny},(_,i)=>({x:x+(i%nx+.5)*w/nx,y:y+(Math.floor(i/nx)+.5)*h/ny}))}
+function pool(n){let a=[];while(a.length<n){let p={x:36+rnd(1128),y:38+rnd(464)};if(a.every(q=>dist(p,q)>67))a.push(p)}return a}
+function view(m){token++;live=false;cancelAnimationFrame(raf);clearTimeout(timer);mode=m;$('ranking').hidden=m==='live'||m==='scoring';$('home').hidden=m==='home';$('history').hidden=m==='live';$('status').textContent=m==='home'?'':S?.seed||'';window.scrollTo(0,0)}
+function historyData(){try{return JSON.parse(localStorage.limit2||'[]')}catch{return []}}
+function save(){
+ let all=[S,...historyData().filter(a=>a.id!==S.id)].slice(0,10)
+ while(all.length){try{localStorage.limit2=JSON.stringify(all);storeOK=true;return}catch{all.pop()}}
+ storeOK=false
+}
+function mini(i){
+ let c=$('m'+i).getContext('2d'),col=B;city(c,300,88)
+ if(i===7){for(let j=0;j<5;j++){let x=42+j*54;circle(c,x,44,18,B,4,[1,4,0,3,2][j]*tau/4+.82,tau-1.64);if(j!==1)circle(c,x,44,7,W)}return}
+ if(i===2){for(let j=0;j<50;j++){let x=26+j%10*27,y=12+Math.floor(j/10)*16;if(i===7)glyph(c,x,y,j%7,5,j%2?B:V);else if(j%3)circle(c,x,y,4,j%4?V+'66':V)}return}
+ if(i===5){
+  c.save();c.lineCap='round';c.beginPath();c.moveTo(25,53)
+  c.bezierCurveTo(67,-37,90,127,141,49);c.bezierCurveTo(187,-24,224,107,275,34)
+  for(const [w,color] of [[17,'#5599ef'],[15,'#d3e8ff'],[2,B]]){c.lineWidth=w;c.strokeStyle=color;c.stroke()}
+  for(const [x,y,col] of [[25,53,A],[275,34,B]]){circle(c,x,y,10,col);circle(c,x,y,4,'#fff')}
+  c.restore();return
+ }
+ if(i===4){for(let j=0;j<4;j++){box(c,19+j*68,12,58,64,'#e2ecfa');symbol(c,48+j*68,44,j,12)}return}
+ if(i===3){for(let x=20;x<220;x+=10)circle(c,x,66-x*x/1100,3,col+'85');drone(c,{x:220,y:25},18,O);return}
+ for(let j=0;j<6;j++){let x=35+j*46,y=43+Math.sin(j*8)*16
+ if(!i)drone(c,{x,y},12,B)
+ else{circle(c,x,y,16,i===1&&j!==3?'#c5d5ec':j===3?A:V,3);if(j===3||i===6)circle(c,x,y,6,j===3?A:V)}}
+}
+let ticket
+function stageLabel(){
+ const n=current().length+1
+ return 'L'+n+(n>6?' · '+speed(n).toFixed(2)+' 倍速':'')
+}
+async function api(path,data){
+ const res=await fetch('/api/'+path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'})
+ if(!res.ok)throw Error(String(res.status))
+ return res.json()
+}
+
+$('ranking').onclick=()=>board(11)
+const seconds=ms=>(ms/1000).toFixed(3)+' 秒'
+const points=ms=>(10000000/(1000+ms)).toFixed(2)
+const timing=x=>'用时 '+seconds(x.elapsed)+'　罚时 +'+(x.score-x.elapsed)/1000+' 秒　最终 '+seconds(x.score)+'　'+points(x.score)+' 分'
+const timingRules=['换位后继续计时，点错或漏掉一个目标算一次失误。','累加每个绿点出现到点中的时间。点错或超时按整段时限计，抢点也算失误。','扣除 6 秒观察，只计算回忆用时。每个未记对的位置算一次失误。','每次打偏算一次失误，补中仍保留首次失误。','从开始到完成全部任务计时。空击、少点绿靶、漏警报或记错符号都会加罚。','出界或提前松手按至少 30 秒计，再加一次罚时。','累加每拍出现到正确点击的时间。错拍按整拍计时，每个错误节拍罚一次。','误点或漏掉一个目标算一次失误。']
+async function board(g){
+ const single=g>10,auto=g===9
+ const category=single?0:auto?1:2
+ const selected=single?g-10:g
+ const explain=auto?'八项各测一轮，完成全部项目后按八项最终用时之和排名。':single?'每次只测一项，取该项目最快的一轮。':'从 L1 开始，每过一关得 1000 分。L6 后每关加速 12%，拖动通道也会收窄。失败按进度最多得 900 分。同分时比较累计用时，含每次失误 2 秒罚时。'
+
+ view('board')
+ const version=token
+ app.innerHTML=`<div class=ladder><div class="bar sp"><h2>排行榜</h2><button id=refresh>刷新</button></div>
+ <div id=categories>${['单项','自动','无尽天梯'].map((n,i)=>'<button aria-pressed="'+(category===i)+'">'+n+'</button>').join('')}</div>
+ <div id=tabs>${auto?'':['总榜',...names].map((n,i)=>single&&!i?'':'<button data-g="'+(single?10+i:i)+'" aria-pressed="'+(selected===i)+'">'+n+'</button>').join('')}</div><div id=ranks>正在加载排名…</div></div>`
+ $('refresh').onclick=()=>board(g)
+ Array.from($('categories').children).forEach((el,i)=>el.onclick=()=>board([11,9,0][i]))
+ document.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>board(+el.dataset.g))
+ try{
+ const {rows,mine,nickname}=await api('board?g='+g)
+ if(version!==token)return
+ const me=rows.find(x=>x.mine),total=rows[0]?.total||0
+ const next=g||names.findIndex((n,i)=>!mine.some(m=>m.game===i+1))+1||1
+ const rank=me?'第 '+me.pos+' 名　'+(g>=9?seconds(me.score)+' · '+points(me.score)+' 分':me.score+' 分 · '+seconds(me.elapsed)):g?'尚未挑战':'已完成 '+mine.length+' / 8 项'
+ const pct=me&&total>1?'超过 '+(Math.floor(me.beaten*1000/(total-1))/10)+'% 的其他参赛者':me?'等待其他参赛者':g?(auto?'八项各一轮':single?'单项取最快成绩':'同分时，累计用时短者优先'):'集齐八项成绩后，按各项最高分之和排名。'
+ $('ranks').innerHTML='<div class=standing><div class="row sp"><span>'+nickname+'</span><span>'+total+' 人上榜</span></div><div class="row sp"><strong>'+rank+'</strong><button id=climb class=go>'+(auto?'开始自动测试':('挑战 · '+names[next%10-1]))+'</button></div><p>'+pct+'</p></div>'+
+ '<p>'+explain+(single||auto?' 全对按用时排名，每次失误加 2 秒。最终时间越短，得分越高。':'')+'</p>'+
+ (g>=9?'<details><summary>计时规则</summary><p>得分为 10000 除以（1 加最终秒数），按毫秒排名。统一使用自动起始难度，记忆采用原位点击。'+(auto?'切换项目的时间不计入成绩。':'')+'</p>'+(auto?timingRules.map((t,i)=>'<p>'+names[i]+' · '+t+'</p>').join(''):'<p>'+timingRules[selected-1]+'</p>')+'</details>':'')+
+ '<p>挑战时提交点击、拖动与时间供判分，仅公开代号和成绩。按浏览器保存身份，清除 Cookie 会更换代号。操作者是否为 Skydive 由参赛者自报。</p>'+
+ (total?'<div class=tablewrap><table><thead><tr><th>排名</th><th>代号</th>'+(g>=9?'<th>用时</th><th>罚时</th><th>最终时间</th><th>分数</th>':'<th>分数</th><th>累计用时</th>')+'</tr></thead><tbody>'+rows.sort((a,b)=>a.pos-b.pos).slice(0,50).map(x=>'<tr class="'+(x.mine?'self':'')+'"><td>'+x.pos+'</td><td>'+x.nickname+(x.mine?' · 我':'')+'</td>'+(g>=9?'<td>'+seconds(x.elapsed)+'</td><td>+'+(x.score-x.elapsed)/1000+' 秒</td><td>'+seconds(x.score)+'</td><td>'+points(x.score)+'</td>':'<td>'+x.score+'</td><td>'+seconds(x.elapsed)+'</td>')+'</tr>').join('')+'</tbody></table></div>':'<div class=guide>暂无成绩</div>')
+ $('climb').onclick=()=>startRank(next,$('climb'))
+ }catch{if(version===token)$('ranks').textContent='暂时无法加载天梯，请刷新重试。'}
+}
+async function startRank(next,btn){
+ const version=token
+ const buttons=[...app.querySelectorAll('[data-start],#climb,#all')]
+ buttons.forEach(el=>el.disabled=true)
+ const old=btn.textContent
+ btn.textContent='连接中…'
+ try{
+
+ if(version!==token)return
+ const res=await api('start',{game:next})
+ if(version!==token)return
+ ticket=res.ticket
+ S={ranked:true,boardId:next,standard:next>=9,id:Date.now(),date:new Date().toLocaleString('zh-CN'),version:3,seed:next===9?'自动':next>10?'单项':'天梯',manual:0,variant:0,full:false,runs:[]}
+ ready(next===9?0:next%10-1)
+ }catch{
+ if(version!==token)return
+ buttons.forEach(el=>el.disabled=false)
+ btn.textContent=old
+ if(!$('rankError'))app.insertAdjacentHTML('afterbegin','<div class=guide role=alert id=rankError>天梯连接失败，请检查网络和 Cookie 设置后重试。</div>')
+ }
+}
+async function submitRank(){
+ view('scoring')
+ const version=token
+ app.innerHTML='<div class=panel>正在判分…</div>'
+ const events=b.events.map(({t,x,y,type,display})=>({t,x,y,type,display}))
+ const shown=k===1?Array.from(new Set(b.changes.filter(z=>z.s.p).map(z=>z.s.shown))):[]
+ try{
+ const res=await api('submit',{ticket,events,shown,duration:b.duration})
+ if(version!==token)return
+ ticket=res.ticket;b.score=res.score;b.elapsed=res.elapsed;b.pass=res.pass;save()
+ if(S.boardId===9&&res.ticket){
+ app.innerHTML='<div class="panel standing"><h2>'+names[k]+'　'+b.reason+'</h2><strong>累计 '+seconds(res.score)+'</strong><p>'+timing({elapsed:res.elapsed-(S.runs.at(-2)?.elapsed||0),score:res.score-(S.runs.at(-2)?.score||0)})+'</p><p>已完成 '+(k+1)+' / 8 项</p><button class=go id=again>继续 · '+names[k+1]+'</button></div>'
+ $('again').onclick=()=>ready(k+1)
+ return
+ }
+ if(S.standard||!res.pass)return report()
+ app.innerHTML='<div class="panel standing"><h2>'+names[k]+'　L'+b.round+' 通过</h2><strong>'+res.score+' 分</strong><p>下一关　'+stageLabel()+' · '+(k===5?'沿线拖动':scales[k][Math.min(b.round,5)])+'</p><div class=row><button class=go id=again>继续挑战</button><button id=bank>结算</button></div></div>'
+ $('again').onclick=()=>ready(k);$('bank').onclick=report
+ }catch{if(version===token)report()}
+}
+
+const abilities=[
+ ['目标换位后，能多快重新瞄准','看换位后到下一次命中的用时。旧坐标误点越多，说明越容易继续点原来的位置。'],
+ ['看到绿点后，能多快点中','先看 12 次里命中了几次，再看命中耗时的中位数。超时、迟到和提前点击会单独记录。'],
+ ['能记住多少个光点的位置','用正确点击数除以目标总数，得到位置记忆准确率。'],
+ ['能否预判移动目标的位置','每个目标只算一次命中。首击命中越多，说明越少需要第二次修正。'],
+ ['同时处理多项任务，能否兼顾','看完成全部任务的时间和失误数。最后一次操作完成就停表，'],
+ ['能否沿曲线稳定拖动','完成路程表示沿横向走了多远。若未通过，可回放查看在哪个弯道出界或松手。'],
+ ['节奏突变时，能否及时停手','按拍计分，该点时点对、红叉时没点都算正确。红叉误点次数能看出是否及时停手。'],
+ ['能否从相似图形中找出目标','看找对的数量、误点次数和总用时。即使全部找到，误点超过两次也无法通过。']
+]
+function home(){
+ view('home')
+ app.innerHTML=`<div class=hero><h1>Skydive 能力测试</h1></div>
+ <div class=entry><div><strong>首页开始的是练习，不参与排名。</strong> 要上榜，请点「排行榜」，选择项目后开始挑战。</div><button id=join>进入排行榜</button></div>
+ <div class="row settings"><label class=practice>难度<select id=level>${['自动',...Array.from({length:6},(_,i)=>'固定 L'+(i+1))].map((v,i)=>'<option value='+i+'>'+v+'</option>').join('')}</select></label>
+ <label><span>轮数</span><select id=rounds><option value="0">无尽天梯</option>${Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' 轮</option>').join('')}</select></label>
+ <button id=all class="go end">自由练习</button></div>
+ <div class=tests>${names.map((n,i)=>`
+ <div class=tile style="--tone:${tone[i]}">
+ <div class=row><h3><b class=mono>0${i+1}</b>${n}</h3>
+ <button class=info aria-label="${n}规则与成绩" aria-haspopup=dialog data-i="${i}"><span aria-hidden=true>i</span></button></div>
+
+ <canvas width=300 height=88 id=m${i} aria-hidden=true></canvas>
+ <div class="row actions"><button data-start="${i}" aria-label="开始单项 · ${n}">开始单项</button></div>
+ </div>`).join('')}</div><dialog id=infoBox aria-labelledby=infoTitle></dialog>`
+ $('rounds').value=rounds;$('rounds').onchange=e=>{rounds=+e.target.value;update()}
+ $('level').value=manual;$('join').onclick=()=>board(11)
+ const level=i=>rounds?(manual||starts[i]):1
+ function update(){
+ document.querySelectorAll('.practice').forEach(el=>el.hidden=!rounds)
+ $('all').textContent=rounds?'全部练习':'进入天梯排行榜'
+
+ }
+
+ document.querySelectorAll('[data-start]').forEach(btn=>btn.onclick=()=>rounds?begin(+btn.dataset.start,false):board(+btn.dataset.start+1))
+ update();$('level').onchange=e=>{manual=+e.target.value;update()}
+ const box=$('infoBox')
+ document.querySelectorAll('.info').forEach(btn=>btn.onclick=()=>{
+ const i=Number(btn.dataset.i),d=level(i)
+ box.style.setProperty('--tone',tone[i])
+ box.innerHTML=`<div class="row sp"><h2 id=infoTitle>${names[i]} · L${d}</h2><button id=closeInfo aria-label="关闭">×</button></div>
+ <h3>测什么</h3><p>${abilities[i][0]}。</p>
+ <h3>${!rounds?"天梯起点":manual?"当前难度":"起始难度"} · ${scales[i][d-1]}</h3><p>${rules(i,d-1,rounds?variant:0)}</p>
+ <h3>怎么看成绩</h3><p>${abilities[i][1]}</p>
+ <h3>如何计时</h3><p>${timingRules[i]} 每次失误加 2 秒。</p>`
+ $('closeInfo').onclick=()=>box.close()
+ box.showModal();box.scrollTop=0
+ })
+ box.onclick=e=>{if(e.target===box){const r=box.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close()}}
+ $('all').onclick=()=>rounds?begin(0,true):board(0)
+ names.forEach((_,i)=>mini(i))
+}
+function begin(i,full){
+ S={latencySource:'Cloudflare HTTPS /__down?bytes=0',id:Date.now(),date:new Date().toLocaleString('zh-CN'),version:2.3,rounds,seed,manual,variant,full,runs:[]}
+ ready(i)
+}
+function current(){return S.runs.filter(r=>r.k===k&&!r.invalid)}
+// Small, non-interactive previews. No live game state or scoring is touched.
+function preview(i,j){
+ const el=$('demo'),c=el.getContext('2d'),since=performance.now()
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const dot=(x,y,col=B,r=18)=>drone(c,{x,y},r,col)
+ function paint(){
+ if(mode!=='ready'||!el.isConnected)return
+ const t=still?1.75:(performance.now()-since)/1000%4.8
+ c.clearRect(0,0,660,174)
+ let caption='',pointer
+ const tap=(x,y)=>pointer={x,y}
+ if(i===0){
+ const moved=t>=1.35
+ dot(145,53);dot(520,73)
+ if(t<.95)dot(240,76)
+ if(!moved)dot(356,43)
+ else{
+  circle(c,356,43,16,'#becbdf',2)
+  label(c,'×',356,51,R,24)
+  line(c,{x:380,y:48},{x:415,y:70},'#86aff8',2)
+  if(t<3.65){dot(437,85);circle(c,437,85,16,V,3)}
+ }
+ if(t<.95)tap(240,76)
+ else if(moved&&t<3.65)tap(437,85)
+ caption=moved?'换位后，重新找蓝点。不要点旧位置':'点中一个蓝点，它就会消失'
+ }else if(i===1){
+ if(t<1.4||t>3.1){label(c,'+',330,76,B,30);caption='只有十字时，等一等'}
+ else{dot(406,65,A,23);if(t>1.65)tap(406,65);caption='绿点亮起后再点'}
+ }else if(i===2){
+ const pts=[[220,50],[340,86],[456,43]]
+ pts.forEach(([x,y],n)=>{if(t<1.6)dot(x,y);else if(t>2.35+n*.76)circle(c,x,y,14,A,3)})
+ if(t>=1.6)tap(...pts[Math.min(2,Math.floor((t-1.6)/.76))])
+ caption=t<1.6?'先记位置，暂时不要点':'光点消失后，点击刚才的位置'
+ }else if(i===3){
+ const x=130+Math.min(t,3.6)*104,y=52+22*Math.sin(x/65)
+ if(t<3.6){dot(x,y,O,27);tap(x+(t<1.6?-40*(1-t/1.6):0),y)}
+ else label(c,'✓',x,y+10,A,30)
+ caption='跟着移动靶，点它现在的位置'
+ }else if(i===4){
+ line(c,{x:330,y:4},{x:330,y:121},'#cad8ee',2)
+ line(c,{x:87,y:64},{x:573,y:64},'#cad8ee',2)
+ const step=Math.floor(t/.96)
+ if(step<2){const x=step?256:155;dot(x,32,A);tap(x,32)}
+ dot(448,32,step===2?R:'#cdd9e9')
+ if(step===2)tap(448,32)
+ if(j){box(c,140,87,130,15,'#c4d6ee');box(c,140,87,step<4?35:130,15,B);if(step===3)tap(200,95)}
+ if(j>=2&&step===2)symbol(c,446,94,1,14)
+ if(j>=2&&step===4){for(let n=0;n<4;n++)symbol(c,373+n*50,94,n,13);tap(423,94)}
+ caption=step<2?'连点两个绿靶':step===2?(j>=2?'记下右下符号，再点灭红灯':'点灭红灯'):step===3&&j?'点左下补电':j>=2?'最后按出现顺序点符号':'继续找绿靶'
+ }else if(i===5){
+ const y=x=>64+31*Math.sin((x-120)/65)
+ c.beginPath();for(let x=120;x<=540;x++)c.lineTo(x,y(x))
+ c.lineCap='round';for(const [w,col] of [[30,'#5599ef'],[27,'#d3e8ff'],[2,B]]){c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+ circle(c,120,y(120),18,A);circle(c,540,y(540),14,B)
+ const x=120+420*clamp((t-.5)/3.6,0,1);tap(x,y(x))
+ caption='按住绿点，沿中线拖到蓝点再松手'
+ }else if(i===6){
+ const n=Math.floor(t/1.6),stop=n===1,col=n===2&&j>=2?V:A
+ label(c,stop?'× 别点':col===V?'紫色':'绿色',330,26,stop?R:col,21)
+ for(let m=0;m<3;m++)dot(214+116*m,78,m===n?(stop?R:col):m===(n+1)%3?(col===V?A:V):'#cdd9e9',24)
+ if(stop)label(c,'×',330,87,W,26)
+ else tap(214+116*n,78)
+ caption=stop?'看到红叉，整拍都不要点':'按上方颜色点一次，然后等下一拍'
+ }else{
+ ;[0,4,1,2].forEach((v,n)=>{let x=135+n*130;circle(c,x,51,26,B,6,v*tau/4+.82,tau-1.64);if(v<4)circle(c,x,51,10,W);label(c,['点这里','没有点','开口向下','开口向左'][n],x,109,n?R:A,17)})
+ tap(135,51);caption='只点缺口向右、中心有点的圆环'
+ }
+ if(pointer){
+ const {x,y}=pointer
+ circle(c,x,y,13+5*Math.sin(t*7),'#2066c86b',2)
+ c.save();c.translate(x,y);c.beginPath();c.moveTo(0,0);c.lineTo(6,28);c.lineTo(13,19);c.lineTo(24,17);c.closePath();c.fillStyle='#112c50';c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke();c.restore()
+ }
+ if($('demoText').textContent!==caption)$('demoText').textContent=caption
+ if(!still)raf=requestAnimationFrame(paint)
+ }
+ paint()
+}
+
+function ready(i){
+ k=i;l=S.standard?starts[i]-1:S.ranked?Math.min(current().length,5):(S.manual||starts[i])-1;view('ready')
+ app.innerHTML='<div class=arena><div class=cover><canvas width=1200 height=540 id=field></canvas><aside><h2>0'+(i+1)+'　'+names[i]+(S.standard?'　'+S.seed+' L'+(l+1):S.ranked?'　天梯 '+stageLabel():'')+'</h2><p>'+rules(k,l)+(S.ranked&&current().length>=6?' 本关动作加速，时钟按实际用时显示。':'')+'</p><button class=go id=launch>开始</button></aside></div></div>'
+ if(S.ranked&&!current().length)$('launch').insertAdjacentHTML('beforebegin','<p class=notice>'+(S.standard?'每次失误加 2 秒。':'')+'提交本轮点击、拖动和时间用于判分，仅公开代号与成绩。</p>')
+ ctx=$('field').getContext('2d');city(ctx,1200,540);$('launch').onclick=launch
+ $('launch').insertAdjacentHTML('beforebegin','<canvas aria-label="操作示范，不计分" id=demo width=660 height=124></canvas><div id=demoText></div>')
+ preview(k,l)
+}
+function rules(i,j,v=0){
+ return [
+ '点完 30 个蓝点，每个只点一次。'+(j<3?'点中第 10 个时，部分蓝点会换位置。':'蓝点会多次换位置。')+'换位后请重新看画面，紫边标出新位置。最多点错 2 次。',
+ '亮起绿点后点击。共 12 次，每次 '+scales[1][j]+'，超时或点错计失败。命中至少 10 次，提前点击最多 1 次。',
+ '观察 '+memoryN(j)+' 个光点 6 秒，消失后点击原位置，顺序不限。至少 90% 正确。观察时间不计入成绩。',
+ '追着光环点击，每个目标最多两次机会。12 个目标全部结束后，命中至少 9 个就通过。'+(j===5?'目标隐身时请等待，点击不计入尝试。':'')+'',
+ '点中 '+[8,10,12,14,16,18][j]+' 个移动绿靶。每中两个，点灭右上红灯。'+(j?'电量耗尽时点左下补电。':'')+(j>=2?'红灯亮时记住右下符号，最后按顺序点回。':'')+'完成即停表，最多空击两次。',
+ '按住左键从绿点拖到右侧蓝点。沿蓝色中线前进，指针中心要留在浅蓝色通道内，出界或提前松手即失败。',
+ '按顶部提示点击同色光环，红叉出现时不要点。每拍 '+[1100,950,800,680,550,440][j]+' 毫秒，只能点一次。16 拍中做对 '+(j<2?14:15)+' 拍即可。',
+ '寻找所有「缺口向右且中心有点」的圆环。颜色无关。找全 '+(9+3*j)+' 个，最多点错 2 次。'
+ ][i]
+}
+const memoryN=j=>[64,100,150,200,256,320][j]
+const speed=round=>1.12**Math.max(0,round-6)
+function setup(){
+ const round=current().length+1
+ rng=random((S.ranked?ticket:crypto.randomUUID())+'/'+k+'/'+l+'/'+round)
+ b={speed:S.ranked?speed(round):1,network:[],latencyStart:measuring&&lastSample&&Date.now()-lastSample.at<9000?lastSample:null,k,l,round,variant:S.variant,setting:scales[k][l],events:[],moves:[],changes:[],w:$('field').getBoundingClientRect().width,dpr:devicePixelRatio,limit:Number.MAX_SAFE_INTEGER}
+ state={hit:[],miss:0,ok:0}
+ let s=state
+ if(k===0){b.flipAt=l<3?[10]:Array.from({length:4},(_,i)=>3+rnd(4)+i*6);s.p=pool(30);s.old=[];s.switches=[]}
+ if(k===1){b.window=parseInt(b.setting);s.i=0;s.next=1000+rnd(800);s.p=null;}
+ if(k===2){
+ b.radius=15;let n=memoryN(l);b.p=shuffle(grid(30,14,16,0,1120,540)).slice(0,n).map(p=>({x:p.x+rnd(7)-3,y:p.y+rnd(7)-3}))
+ b.go=6000;
+ b.targets=b.p
+ }
+ if(k===3){b.radius=[40,37,34,32,30,28][l];s.tries=0;s.i=0;newMotion(0)}
+ if(k===4){
+ b.sprint=true;b.quota=[8,10,12,14,16,18][l];
+ b.alarms=Array.from({length:b.quota/2},()=>({j:rnd(3)}))
+ b.seq=Array.from({length:l>=2?l+1:0},()=>rnd(4))
+ s.alarms=[];s.mem=[];s.charge=5;s.dot={x:260,y:130,t:0}
+ }
+ if(k===5){$('field').style.cursor='crosshair';b.half=laneWidths[l]/(2*Math.sqrt(b.speed));b.setting="通道宽 "+Number((2*b.half).toFixed(2));b.uniform=true;b.winding=true;b.offset=rng()*6;s.down=false;s.far=0}
+ if(k===6){b.beat=[1100,950,800,680,550,440][l];b.limit=b.beat*16;b.steps=[];let dir=1,pos=rnd(10),color=0
+ let flip=3+rnd(4)
+ for(let i=0;i<16;i++){
+ let change=i===flip||(l>=3&&i>flip&&(i-flip)%(l>=4?2:3)===0)
+ if(change){if(l===1||l===3||l===5)dir*=-1;if(l===2||l>=4)color=1-color}
+ pos=(pos+dir+10)%10
+ b.steps.push({pos,color,decoy:l<2?5:1+rnd(9),stop:i>=4&&((l===0&&i===flip)||i===flip+2||i===14),change})
+ }s.answers={}
+ }
+ if(k===7){
+ let rows=[6,7,8,9,11,13][l],ids=shuffle(Array.from({length:2*rows*rows},(_,i)=>i))
+ b.rows=rows;b.need=9+3*l
+ b.grid=grid(rows*2,rows,12,6,1176,528).map((p,i)=>({...p,v:ids[i]<b.need?0:1+rnd(7),col:B}))
+ }
+ record(0)
+}
+function record(t){b.changes.push({t,s:copy(state)})}
+function newMotion(t){
+ state.obj={steady:true,fast:true,tuned:true,x:110+rnd(970),y:100+rnd(340),a:rng()*tau,t}
+}
+function motion(a,j,t){
+ let u=(t-a.t)/1000,d=([105,90,170,240,260,260][j]*u)+(j===1?90*u*u:0)
+ const bounce=(v,w)=>w-Math.abs((v%(2*w)+2*w)%(2*w)-w)
+ if(a.tuned)d=[105,90,90,170,260,260][j]*u+([0,32,90,0,0,0][j])*u*u
+ if(a.steady){
+  let x=a.x,y=a.y
+  if(j===3)return{x:clamp(x,210,990)+135*Math.cos(a.a+u*1.06),y:clamp(y,195,345)+135*Math.sin(a.a+u*1.06)}
+  if(j>=4){
+   for(let n=0;n*.95<u;n++){
+    let angle=a.a+1.6*Math.sin(n*71+a.x),len=(j===4?155:180)*Math.min(.95,u-n*.95)
+    x+=Math.cos(angle)*len;y+=Math.sin(angle)*len
+   }
+  }else{
+   let acc=Math.min(u,1.5),d=j===2?90*u+20*acc*acc+60*(u-acc):[60,85][j]*u
+   x+=d*Math.cos(a.a);y+=d*Math.sin(a.a)
+  }
+  return{x:50+bounce(x-50,1100),y:50+bounce(y-50,440)}
+ }
+ if(a.fast){
+ d=[155,135,145,0,330,390][j]*u+[0,60,120,0,0,0][j]*u*u
+ if(j===3)return{x:clamp(a.x,215,985)+176*Math.cos(a.a+u*2.4),y:clamp(a.y,210,330)+176*Math.sin(a.a+u*2.4)}
+ if(j>=4){
+  let x=a.x,y=a.y,span=j===4?.48:.38
+  for(let n=0;n*span<u;n++){
+   let v=a.a+2.8*Math.sin(n*71+a.x),len=(j===4?345:400)*Math.min(span,u-n*span)
+   x+=len*Math.cos(v);y+=len*Math.sin(v)
+  }
+  return{x:32+bounce(x-32,1136),y:32+bounce(y-32,476)}
+ }
+}
+ if(j===(a.tuned?3:2))return{x:clamp(a.x,210,990)+150*Math.cos(a.a+u*1.75),y:clamp(a.y,195,345)+150*Math.sin(a.a+u*1.75)}
+ let x=a.x,y=a.y
+ if(j===4){for(let i=0;i*.6<u;i++){let f=a.a+3*Math.sin(i*71+a.x);x+=Math.cos(f)*260*Math.min(.6,u-i*.6);y+=Math.sin(f)*260*Math.min(.6,u-i*.6)}}
+ else{x+=Math.cos(a.a)*d;y+=Math.sin(a.a)*d}
+ return{x:32+bounce(x-32,1136),y:32+bounce(y-32,476)}
+}
+const curve=(r,x)=>r.winding?270+106*Math.sin(x*.012+r.offset)+62*Math.cos(x*(.022+.001*r.l))+34*Math.sin(x*(.033+.002*r.l)+r.offset)+18*Math.sin(.052*x):270+126*Math.sin(x*.009+r.offset)+52*Math.cos(x*.017)
+// Shared polyline for rendering and hit testing. Keep it out of exported replays.
+const tracks=new WeakMap()
+function track(r){
+ if(!tracks.has(r))tracks.set(r,Array.from({length:1081},(_,i)=>curve(r,i+60)))
+ return tracks.get(r)
+}
+function insideLane(r,x,y){
+ const ys=track(r),h=r.half
+ if((x-60)**2+(y-ys[0])**2<=22**2||(x-1140)**2+(y-ys[1080])**2<=12**2)return true
+ // Project onto nearby line segments, including the round joins and caps.
+ const end=Math.min(1079,Math.floor(x+h-60))
+ for(let i=Math.max(0,Math.ceil(x-h-61));i<=end;i++){
+  const dx=x-60-i,dy=y-ys[i],slope=ys[i+1]-ys[i]
+  const u=clamp((dx+dy*slope)/(1+slope*slope),0,1)
+  if((dx-u)**2+(dy-u*slope)**2<=h*h)return true
+ }
+ return false
+}
+function visibleTarget(obj,j,t){return j!==5||(t-obj.t)%1100<690}
+function green(s,t){
+ if(s.dot.t==null)return s.dot
+ let u=(t-s.dot.t)/1000
+ return {x:s.dot.x+43*Math.sin(1.45*u),y:s.dot.y+24*Math.sin(1.8*u)}
+}
+function lamp(i){return{x:740+i*166,y:140}}
+function gate(i){return{x:600+420*Math.sin(i*tau/10),y:295-185*Math.cos(i*tau/10)}}
+function sym(i){return{x:710+i*126,y:430}}
+function gauge(s,t,j){return Math.max(0,1-(t-s.last)/(j>=4?3000:4500))}
+function launch(){
+ view('live')
+ app.innerHTML='<div class=bar><h2>0'+(k+1)+'　'+names[k]+'</h2><code class=cyan>'+(S.ranked&&!S.standard?stageLabel():'L'+(l+1))+' · '+(S.ranked&&k===5?('通道宽 '+Number((laneWidths[l]/Math.sqrt(speed(current().length+1))).toFixed(2))):scales[k][l])+'</code><small>第 '+(current().length+1)+' 轮</small><button class=end id=stop>结束本项</button></div><div class=arena><div class=cover><canvas width=1200 height=540 id=field></canvas></div><div class=bar><strong id=meter></strong><span class=end id=time></span></div></div>'
+ if(k===7){$('stop').insertAdjacentHTML('beforebegin','<button id=unclear>看不清，跳过</button>');$('unclear').onclick=()=>finish('图形看不清')}
+ let f=$('field');ctx=f.getContext('2d');setup()
+ $('stop').onclick=()=>finish('主动结束')
+ f.oncontextmenu=e=>e.preventDefault()
+ f.onpointerdown=e=>{if(e.button===0&&live){if(k===5)f.setPointerCapture(e.pointerId);input(e,'down',painted)}}
+ f.onpointermove=e=>{if(!live)return;let p=position(e),t=now(),a=b.moves.at(-1)
+ if(k===5&&state.down){let samples=e.getCoalescedEvents?.()||[];for(let z of samples.length?samples:[e]){if(!live)break;input(z,'drag')}}
+ else if(!a||t-a.t>=20)b.moves.push({...p,t})}
+ f.onpointerup=e=>{if(live&&k===5&&state.down)input(e,'up')}
+ f.onpointercancel=()=>{if(live&&k===5)finish('中断')}
+ painted=0;live=true;start=performance.now();frame()
+}
+function now(){return Math.round((performance.now()-start)*b.speed)}
+function position(e){let r=$('field').getBoundingClientRect();return{x:Math.round((e.clientX-r.left)*12000/r.width)/10,y:Math.round((e.clientY-r.top)*5400/r.height)/10}}
+function reaction(t){
+ state.i++;state.p=null;state.next=t+275+rnd(450);record(t)
+ if(state.i===12)finish()
+}
+function update(t,show=true){
+ if(k===6&&t>=b.limit){finish();return}
+ if(k===1){
+ if(show&&!state.p&&t>=state.next){state.expired=null;state.p=pool(1)[0];state.shown=t;record(t)}
+ else if(state.p&&t-state.shown>=b.window){state.expired={...state.p,stamp:state.shown};b.events.push({t,result:'超时',elapsed:t-state.shown});state.miss++;reaction(t)}
+ }
+}
+function input(e,type,display){
+ let t=now();update(t,false);if(!live)return
+ let p=position(e),s=state,ev={t,...p,type},ok=false,done=false,reason=''
+ const at=display==null?t:clamp(display,Math.max(0,t-100*b.speed),t)
+ if([2,3,4,6].includes(k))ev.display=at
+ const near=(a,r)=>dist(p,a)<=r
+ if(k===0){
+ let id=s.p.findIndex((x,i)=>!s.hit.includes(i)&&near(x,21))
+ ok=id>=0
+ if(ok){
+ s.hit.push(id);let a=s.switches.at(-1);if(a&&a.recovery==null)a.recovery=t-a.t
+ if(b.flipAt.slice(0,Math.max(1,l-1)).includes(s.hit.length)){
+ let ids=shuffle(s.p.map((_,i)=>i).filter(i=>!s.hit.includes(i))).slice(0,Math.ceil((30-s.hit.length)*([.35,.55,.75][l]||1)))
+ s.old=ids.map(i=>s.p[i])
+ for(let i of ids){let q;do{q=pool(1)[0]}while(s.p.some(x=>dist(q,x)<59)||s.old.some(x=>dist(q,x)<46));s.p[i]=q}
+ s.switches.push({t,ids});ev.shift=ids.length
+ }
+ }else ev.stale=s.old.some(x=>near(x,21))
+ done=s.hit.length===30
+ }
+ if(k===1){
+ if(!s.p&&s.expired&&near(s.expired,24)){ev.result='迟到';ev.elapsed=t-s.expired.stamp;s.expired=null;b.events.push(ev);record(t);return}
+ if(!s.p){ev.result='抢点';s.early=(s.early||0)+1;b.events.push(ev);record(t);return}
+ ok=near(s.p,24);ev.elapsed=t-s.shown;ev.target=s.p
+ }
+ if(k===2){
+ if(at<b.go)return
+ let id=b.targets.findIndex((q,i)=>!s.hit.includes(i)&&near(q,15))
+ if(id>=0){s.hit.push(id);ok=true}
+ done=s.ok+s.miss+1===b.p.length
+ }
+ if(k===3){
+ if(!visibleTarget(s.obj,l,at))return
+ let q=motion(s.obj,l,at),n=motion(s.obj,l,at+10)
+ ev.target=q;ev.lead=Math.round(((p.x-q.x)*(n.x-q.x)+(p.y-q.y)*(n.y-q.y))/(dist(n,q)||1))
+ ok=near(q,b.radius);s.tries++;ev.attempt=s.tries;ev.distance=Math.round(dist(p,q))
+ s.mark={...p,t,ok}
+ if(ok||s.tries===2){s.tries=0;s.i++;done=s.i===12;if(!done)newMotion(t)}
+ }
+ if(k===4){
+ const n=s.alarms.length,alarm=s.ok>=2*n+2,recall=n===b.alarms.length
+ if(recall){
+  const i=[0,1,2,3].find(i=>near(sym(i),44))
+  if(i!=null){s.mem.push(i);ev.result='符号 '+(i+1);done=s.mem.length===b.seq.length}
+ }else if(alarm&&near(lamp(b.alarms[n].j),46)){
+  s.alarms.push(n);ev.result='解除';done=s.alarms.length===b.alarms.length&&!b.seq.length
+ }else if(l&&p.x>=62&&p.x<=538&&p.y>=301&&p.y<=472&&s.charge<5){
+  s.charge=5;ev.result='补能'
+ }else if(!alarm&&(!l||s.charge>0)&&near(green(s,at),26)){
+  const old=s.dot
+  do{s.dot={x:88+rnd(424),y:92+rnd(105),t}}while(dist(s.dot,old)<90)
+  s.ok++;if(l)s.charge--;ev.result='绿靶'
+ }
+ if(!ev.result){s.miss++;ev.result='空击'}
+ }
+ if(k===5){
+ if(type==='down'){if(!near({x:60,y:curve(b,60)},22))return;s.down=true;s.last=p}
+ let a=s.last,n=Math.ceil(dist(a,p))||1
+ for(let i=1;i<=n;i++){let x=a.x+(p.x-a.x)*i/n,y=a.y+(p.y-a.y)*i/n
+ if(!insideLane(b,x,y)){reason='出界';break}}
+ if(!reason)s.far=Math.max(s.far,p.x);s.last=p
+ done=!!reason||near({x:1140,y:curve(b,1140)},12)
+ if(!done&&type==='up'){reason='松手';done=true}
+ ev.result=reason||'轨迹';if(done&&!reason){s.ok=1;s.far=1140}
+ }
+ if(k===6){
+ let j=Math.floor(at/b.beat),a=b.steps[j];ev.beat=j
+ ok=!a.stop&&near(gate(a.pos),35)&&s.answers[j]===undefined
+ if(s.answers[j]===true)s.ok--
+ s.answers[j]=ok
+ }
+ if(k===7){
+ let id=b.grid.findIndex((q,i)=>!s.hit.includes(i)&&q.v===0&&near(q,200/b.rows))
+ if(id>=0){ok=true;s.hit.push(id)}
+ done=s.hit.length===b.need
+ }
+ if(k!==4&&k!==5){if(ok)s.ok++;else s.miss++;ev.result=ok?'命中':ev.stale?'旧坐标':'失误'}
+ b.events.push(ev);record(t)
+ if(k===1){reaction(t);if(live)draw(b,s,t)}
+ else if(done)finish(reason)
+ else draw(b,s,t)
+}
+function draw(r,s,t,review=false){
+ if(!review)painted=t
+ let c=ctx,j=r.l,i=r.k
+ city(c,width,height)
+ function ring(p,col,rad){circle(c,p.x,p.y,rad,col+'30');circle(c,p.x,p.y,rad-1.5,col,3);circle(c,p.x,p.y,rad*.27,col)}
+ if(!i){
+  s.p.forEach((p,id)=>{if(!s.hit.includes(id))drone(c,p,21,B)})
+  const change=s.switches.at(-1)
+  if(change&&t-change.t<1150)for(const id of change.ids||[])if(!s.hit.includes(id))circle(c,s.p[id].x,s.p[id].y,19,V,3)
+  if(review)s.old.forEach(p=>circle(c,p.x,p.y,21,R,1))
+ }
+ if(i===1){if(s.p)ring(s.p,A,24);else label(c,'+',600,278,B,32)}
+ if(i===2){
+ if(t<6000)r.p.forEach((p,id)=>{circle(c,p.x,p.y,r.radius-1,B,2);if(r.variant===5)label(c,''+(id+1),p.x,p.y+5,W);else circle(c,p.x,p.y,6,A)})
+ else if(t<r.go){if(r.variant===2&&s.noise<3)ring(r.noise[s.noise],A,24);else label(c,'···',600,280,V,46)}
+ else{
+ for(let id of s.hit)circle(c,r.targets[id].x,r.targets[id].y,14,'#347b79',2)
+ if(review)r.targets.forEach(p=>circle(c,p.x,p.y,r.radius||18,B,1))
+ }}
+ if(i===3&&(visibleTarget(s.obj,j,t)))drone(c,motion(s.obj,j,t),r.radius||(s.obj.fast?[27,26,24,23,22,21][j]:27),O)
+ if(i===3&&r.radius){
+  if(s.mark&&t-s.mark.t<360)circle(c,s.mark.x,s.mark.y,10,s.mark.ok?A:R,3)
+  if(s.tries)label(c,'再试一次',600,25,W,17)
+ }
+ if(i===4&&r.sprint){
+ const n=s.alarms.length,alarm=s.ok>=2*n+2,recall=n===r.alarms.length
+ box(c,598,0,3,540,'#cbd9ed');box(c,0,269,1200,3,'#cbd9ed')
+ label(c,'绿靶　'+s.ok+' / '+r.quota,300,42,A,22)
+ if(!recall&&!alarm&&(!j||s.charge))ring(green(s,t),A,26)
+ label(c,'红灯　'+n+' / '+r.alarms.length,900,42,R,22)
+ for(let a=0;a<3;a++)ring(lamp(a),alarm&&r.alarms[n].j===a?R:'#c8d4e5',46)
+ if(j){box(c,62,301,476,171,s.charge===5?'#edf1f6':'#dfedff');label(c,s.charge===5?'电量已满':s.charge?'点击补电':'电量耗尽，点击补电',300,342,s.charge?B:R,22)
+ for(let a=0;a<5;a++)box(c,88+a*86,395,78,40,s.charge>a?B:'#dbe4f1')}
+ if(r.seq.length){
+ label(c,recall?'依次点击　'+s.mem.length+' / '+r.seq.length:'记住符号顺序',900,340,V,23)
+ if(recall){for(let a=0;a<4;a++){circle(c,sym(a).x,430,44,'#deeaff');symbol(c,sym(a).x,430,a,27)}}
+ else if(alarm&&n<r.seq.length){symbol(c,900,424,r.seq[n],35);label(c,(n+1)+' / '+r.seq.length,900,505,W,20)}
+ }
+ }
+ if(i===4&&!r.sprint){
+ box(c,598,0,3,540,'#34485c');box(c,0,269,1200,3,'#34485c')
+ if(t<20000){
+ label(c,'绿靶　'+s.ok+' / '+(r.quota||6),300,34,A);ring(green(s,t),A,26)
+ if(s.parts)for(let h=0;h<4;h++){box(c,94+105*h,246,96,7,s.parts[h]?A:h===Math.floor(t/5000)?W:Math.floor(t/5000)>h?R:'#354b63')}
+ label(c,'红灯亮起时点灭',900,34,R)
+ for(let a=0;a<(j===5?3:j>=3?2:1);a++){
+ let on=r.alarms.some((v,id)=>v.j===a&&v.t<=t&&t<v.end&&!s.alarms.includes(id))
+ ring(lamp(a),on?R:'#395366',46)}
+ if(j){let n=gauge(s,t,j);label(c,'点击这里补满能量',300,320,B);box(c,72,385,456,48,'#304658');box(c,72,385,456*n,48,n>.3?B:R)}
+ if(j>=2){let d=Math.floor((t-1200)/2200)
+ label(c,'记住符号出现顺序',900,320,V)
+ if(d>=0&&d<r.seq.length&&(t-1200)%2200<1450){symbol(c,900,414,r.seq[d],38);label(c,(d+1)+' / '+r.seq.length,900,500,W)}}
+ }else{
+ label(c,'按顺序点击符号　'+s.mem.length+' / '+r.seq.length,900,340,W,24)
+ for(let n=0;n<4;n++)symbol(c,sym(n).x,430,n,27)
+ }}
+ if(i===5){
+ const half=Number.isFinite(r.half)?r.half:laneWidths[j]/2
+ c.save();box(c,0,0,1200,540,'#f3f7fcff')
+ if(r.uniform){
+  c.beginPath();track(r).forEach((y,i)=>c.lineTo(60+i,y))
+  c.lineJoin='round';c.lineCap='round'
+  c.strokeStyle='#5599ef';c.lineWidth=half*2+3;c.stroke()
+  c.strokeStyle='#d3e8ff';c.lineWidth=half*2;c.stroke()
+ }else{
+ c.beginPath()
+ for(let x=60;x<=1140;x++)c.lineTo(x,curve(r,x)-half)
+ for(let x=1140;x>=60;x--)c.lineTo(x,curve(r,x)+half)
+ c.closePath();c.strokeStyle=B;c.lineWidth=6;c.stroke();c.fillStyle='#9fc6fc';c.fill()
+ c.beginPath();for(let x=60;x<=1140;x++)c.lineTo(x,curve(r,x))
+ }
+ c.lineWidth=half>=8?2.6:1.65;c.strokeStyle=r.uniform?'#1969d5':'#ffffff';c.stroke()
+ c.restore()
+ for(const [x,col,rad] of [[60,A,22],[1140,B,12]]){
+  const y=curve(r,x)
+  circle(c,x,y,rad+2,'#fff');circle(c,x,y,rad,col)
+  if(x===60)circle(c,x,y,7,'#fff')
+  else{circle(c,x,y,7,'#fff');circle(c,x,y,3,col)}
+ }
+ if(s.down){circle(c,s.last.x,s.last.y,7,'#fff');circle(c,s.last.x,s.last.y,5,A)}
+ }
+ if(i===6){
+ let h=Math.min(15,Math.floor(t/r.beat)),a=r.steps[h],col=a.color?V:A
+ label(c,(h+1)+' / 16   '+(a.stop?'×  别点':a.color?'紫色':'绿色'),600,51,a.stop?R:col,32)
+ if(s.answers[h]!==undefined)label(c,s.answers[h]?'已点，等下一拍':'本拍已作答',600,310,s.answers[h]?A:R,24)
+ for(let x=0;x<10;x++)ring(gate(x),x===a.pos?(a.stop?R:col):x===(a.pos+(a.decoy||5))%10?(a.color?A:V):'#c5d5ec',35)
+ if(a.stop)label(c,'×',gate(a.pos).x,gate(a.pos).y+11,W,36)
+ }
+ if(i===7){
+ if(!raster||raster.key!==r){
+ let img=document.createElement('canvas');img.width=1200;img.height=540
+ let g=img.getContext('2d')
+ let rows=r.rows||Math.ceil(r.grid.length/Math.round(Math.sqrt(r.grid.length)*1.48));for(let q of r.grid){if(r.rows){let z=180/rows;circle(g,q.x,q.y,z,q.col,40/rows,(q.v%4)*tau/4+.82,tau-1.64);if(q.v<4)circle(g,q.x,q.y,z*.39,W);continue}let z=190/rows;circle(g,q.x,q.y,z,q.col,Math.min(2,z*.33),(q.v%4)*tau/4+.55,tau-1.1);if(q.v<4)circle(g,q.x,q.y,z*.34,W)}
+ raster={key:r,img}}
+ c.drawImage(raster.img,0,0)
+ for(let h of s.hit){let p=r.grid[h];circle(c,p.x,p.y,200/(r.rows||Math.ceil(r.grid.length/Math.round(Math.sqrt(r.grid.length)*1.48))),A)}
+ if(review)for(let q of r.grid)if(!q.v)circle(c,q.x,q.y,265/(r.rows||Math.ceil(r.grid.length/Math.round(Math.sqrt(r.grid.length)*1.48))),O,1)
+ }
+ if(review){
+ for(let m of r.moves)if(m.t<=t&&m.t>t-800)circle(c,m.x,m.y,2,V)
+ let lastPt=null
+ for(let a of r.events)if(a.t<=t&&a.x!=null){
+ if(i===5&&lastPt)line(c,lastPt,a,A,1)
+ else if(a.t>t-900)circle(c,a.x,a.y,12,['失误','旧坐标','抢点','空击'].includes(a.result)?R:O,3)
+ lastPt=a}
+ if(lastPt)circle(c,lastPt.x,lastPt.y,5,W)
+ }
+}
+let raster,painted=0
+function activeTime(t){
+ if(k===2)return Math.max(0,t-b.go)
+ if(k===1)return sum(b.events.filter(e=>e.result==='命中').map(e=>e.elapsed))+state.miss*b.window+(state.p?t-state.shown:0)
+ if(k===6)return sum(b.steps.map((a,i)=>{
+  if(a.stop||i*b.beat>t)return 0
+  if(state.answers[i]===true)return Math.min(b.beat,b.events.find(e=>e.beat===i).t-i*b.beat)
+  return Math.min(b.beat,t-i*b.beat)
+ }))
+ return t
+}
+function frame(){
+ if(!live)return
+ let t=now();update(t);if(!live)return
+ draw(b,state,t)
+ $('meter').textContent=k===2&&t<b.go?'观察位置 · 暂不计时':k===5?'进度 '+Math.max(0,Math.floor((state.far-60)/10.8))+'%':k===6?'第 '+(1+Math.floor(t/b.beat))+' 拍':k===4?'绿靶 '+state.ok+'　警报 '+state.alarms.length:k===3?'命中 '+state.ok+'　目标 '+Math.min(12,state.i+1)+'/12':(k===2?'开始回忆　':'')+'点中 '+state.ok+'　失误 '+state.miss
+ if(!k){
+ const next=b.flipAt.slice(0,Math.max(1,l-1)).find(n=>n>state.ok)
+ if(t-state.switches.at(-1)?.t<1150)$('meter').textContent='已换位 · 紫边标出新位置，所有蓝点都可以点'
+ else if(next)$('meter').textContent+='　·　第 '+next+' 个命中后换位'
+ }
+ $('time').textContent='用时 '+fmt(activeTime(t)/b.speed)
+ raf=requestAnimationFrame(frame)
+}
+function result(r,s){
+ let j=r.l,e=r.events,ok=s.ok,n,extra='',pass=false
+ if(!r.k){n=30;pass=ok===30&&s.miss<=2;extra='旧坐标误点 '+e.filter(x=>x.stale).length+' 次 · 换位后再次点中 '+s.switches.map(a=>a.recovery==null?'—':a.recovery+'ms').join(' / ')}
+ if(r.k===1){n=12;pass=ok>=10&&(s.early||0)<=1;extra='点中耗时中位数 '+(ok?median(e.filter(a=>a.result==='命中').map(a=>a.elapsed))+'ms':'—')+' · 超时 '+e.filter(x=>x.result==='超时').length+'（含迟到 '+e.filter(x=>x.result==='迟到').length+'） · 提前点击 '+(s.early||0)}
+ if(r.k===2){n=r.p.length;pass=ok>=n*.9;extra='原位点击'}
+ if(r.k===3){n=12;pass=ok>=9;extra='首击命中 '+e.filter(a=>a.attempt===1&&a.result==='命中').length+' · 补中 '+e.filter(a=>a.attempt===2&&a.result==='命中').length}
+ if(r.k===4){
+ const mem=r.seq.filter((v,i)=>s.mem[i]===v).length
+ n=r.quota+r.alarms.length+r.seq.length;ok=s.ok+s.alarms.length+mem;pass=ok===n&&s.miss<=2
+ extra='绿靶 '+s.ok+'/'+r.quota+' · 红灯 '+s.alarms.length+'/'+r.alarms.length+(r.seq.length?' · 符号 '+mem+'/'+r.seq.length:'')+' · 空击 '+s.miss
+ }
+ if(r.k===5){n=1;pass=ok===1;extra='完成路程 '+Math.floor(clamp((s.far-60)/1080,0,1)*100)+'%'}
+ if(r.k===6){n=16;ok=r.steps.filter((a,i)=>a.stop?s.answers[i]===undefined&&r.duration>=(i+1)*r.beat:s.answers[i]===true).length;pass=ok>=(j<2?14:15);extra='红叉时误点 '+e.filter(a=>r.steps[a.beat].stop).length+' · 错误点击 '+s.miss}
+ if(r.k===7){n=r.need||16+j*2;pass=ok===n&&s.miss<=2;extra='首次点击 '+(e.length?fmt(e[0].t):'—')+' · 长停顿 (>500ms) '+e.filter((v,i)=>i&&v.t-e[i-1].t>500).length}
+ return {ok,n,pass,extra}
+}
+function timed(b,state,outcome,pass){
+ const k=b.k,duration=b.duration
+ // Timed boards use milliseconds throughout. Charge once for each failed prompt.
+ let elapsed=duration,errors=state.miss
+ if(k===0||k===7)errors+=outcome.n-outcome.ok
+ if(k===1){
+   errors=12-state.ok+(state.early||0)
+   elapsed=sum(b.events.filter(e=>e.result==='命中').map(e=>e.elapsed))+(12-state.ok)*b.window
+ }
+ if(k===2){errors=outcome.n-outcome.ok;elapsed=Math.max(0,duration-b.go)}
+ if(k===3)errors+=12-state.i-(state.tries?1:0)
+ if(k===4)errors+=outcome.n-outcome.ok
+ if(k===5&&!pass){elapsed=Math.max(30000*b.speed,duration);errors=1}
+ if(k===6){
+   errors=16-outcome.ok
+   elapsed=sum(b.steps.map((a,i)=>a.stop?0:state.answers[i]===true?
+     Math.min(b.beat,b.events.find(e=>e.beat===i).t-i*b.beat):b.beat))
+ }
+ elapsed=Math.round(elapsed/b.speed)
+ return {score:elapsed+2000*errors,elapsed}
+}
+function adapt(a){
+ let z=a.at(-1),prev=a.at(-2),repeat=prev&&prev.l===z.l&&prev.pass===z.pass
+ let boundary=a.some((v,i)=>v.pass&&a[i-1]?.pass&&v.l===a[i-1].l&&a.filter(w=>w.l===v.l+1&&!w.pass).length>=2)
+ if(boundary||a.length>=(S?.rounds||12)||repeat&&(z.pass?z.l===5:z.l===0))return null
+ return z.pass?(repeat?z.l+1:z.l):Math.max(0,z.l-1)
+}
+function finish(reason=''){
+ if(!live)return
+ live=false;cancelAnimationFrame(raf)
+ b.duration=Math.min(now(),b.limit);b.invalid=['主动结束','中断','窗口隐藏','图形看不清'].includes(reason)
+ Object.assign(b,result(b,state));if(reason)b.pass=false
+ b.reason=reason||(b.pass?'通过':'未通过')
+ if(!b.invalid)b.timing=timed(b,state,b,b.pass)
+ S.runs.push(b);save()
+ if(S.ranked){if(b.invalid)return report();return submitRank()}
+ let next=b.invalid?null:S.manual?(current().length<(S.rounds||1)?l:null):adapt(current())
+ if(next===null)return report()
+ view('break')
+ app.innerHTML='<div class=panel><h2>'+names[k]+'　L'+(l+1)+'　'+b.reason+'</h2><p>'+b.ok+' / '+b.n+'</p><div class=guide id=count></div><button id=stop>结束本项，查看报告</button></div>'
+ l=next;$('stop').onclick=report
+ $('count').textContent='下一轮　L'+(l+1)+' · '+scales[k][l]
+ timer=setTimeout(launch,2200)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(live)finish('窗口隐藏');else if(mode==='break')report()}})
+function latencyInfo(r){
+ if(!r.network)return ''
+ let arr=r.network.filter(x=>x.ms!=null).map(x=>x.ms)
+ let status=arr.length?'本轮网络中位数 '+median(arr)+' ms':r.latencyStart?.ms!=null?'开局前网络 '+r.latencyStart.ms+' ms':''
+ if(arr.length<r.network.length)status+=' · 测速失败 '+(r.network.length-arr.length)+' 次'
+ return status?'<br><small>'+status+'</small>':''
+}
+function report(){
+ view('report');let a=S.runs,last=a.at(-1).k
+ app.innerHTML='<div class="bar sp"><h2>成绩　/　'+(S.ranked?S.seed:'练习')+'</h2><button id=export>导出记录</button><button id=next class=go>'+((S.full&&last<7)?'继续　'+names[last+1]+'':'首页')+'</button></div>'+(storeOK?'':'存储不可用，请导出记录。')+'<div id=rows></div>'
+ for(let i of new Set(a.map(r=>r.k))){
+ let group=a.filter(r=>r.k===i),valid=group.filter(r=>!r.invalid)
+ let max=f=>Math.max(0,...valid.filter(f).map(r=>S.ranked&&!S.standard?r.round:r.l+1))||'—'
+ let graph=S.ranked||group.length<2?'':'<svg width="240" height="62" viewBox="0 0 240 62" role="img" aria-label="难度曲线">'+[1,2,3,4,5,6].map(d=>'<path stroke="#263d50" d="M5 '+(66-d*10)+'h230"/>').join('')+'<polyline fill="none" stroke="#81a6b9" stroke-width="2" points="'+group.map((r,i)=>(10+i*216/Math.max(1,group.length-1))+','+(56-r.l*10)).join(' ')+'"/>'+group.map((r,i)=>'<circle cx="'+(10+i*216/Math.max(1,group.length-1))+'" cy="'+(56-r.l*10)+'" r="4" fill="'+(r.invalid?'grey':r.pass?A:R)+'"/>').join('')+'</svg>'
+ $('rows').insertAdjacentHTML('beforeend','<details '+(i===last?'open':'')+'><summary>0'+(i+1)+'　'+names[i]+'<span>通过 '+valid.filter(r=>r.pass).length+' / '+valid.length+'　最高 '+(valid.some(r=>r.pass)?'L'+max(r=>r.pass):'—')+'</span></summary><section class="panel scroll">'+graph+'<table><tr><th>档位</th><th>结果</th><th>计时成绩</th><th>表现与原因</th><th></th></tr>'+group.map(r=>'<tr><td>L'+(S.ranked&&!S.standard?r.round:r.l+1)+' · '+r.setting+'</td><td>'+r.reason+(r.invalid?'（不计分）':' '+r.ok+'/'+r.n)+'</td><td>'+(r.timing?timing(r.timing).split('　').join('<br>'):fmt(r.duration/(r.speed||1)))+'</td><td>'+(r.invalid?'未完成，不用于判断能力':r.k===5&&!Number.isFinite(r.half)?'旧版判定异常，请重测':r.extra)+latencyInfo(r)+'</td><td><button data-id="'+a.indexOf(r)+'">回放</button></td></tr>').join('')+'</table></section></details>')
+ }
+ document.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>review(a[+el.dataset.id]))
+ if(S.ranked){
+ const end=a.at(-1)
+ $('next').textContent='查看排名'
+ $('rows').insertAdjacentHTML('afterbegin','<div class=guide>'+(S.boardId===9&&(last!==7||end.score==null)?'八项未完成，本次未计入自动榜':end.score!=null?(S.standard?timing(end):'本次 '+end.score+' 分'):end.invalid?'本轮不计分，保留此前成绩':'本轮未上传，请重新挑战')+'</div>')
+ $('next').onclick=()=>board(S.boardId||last+1)
+ }else $('next').onclick=()=>S.full&&last<7?ready(last+1):home()
+ $('export').onclick=()=>{let x=document.createElement('a');x.download='LIMIT-'+S.seed+'-'+S.id+'.json';x.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));x.click();setTimeout(()=>URL.revokeObjectURL(x.href),3000)}
+}
+function review(r){
+ view('review');app.innerHTML='<div class="bar sp"><h2>'+names[r.k]+' · L'+(S.ranked&&!S.standard?r.round:r.l+1)+'　'+r.reason+'</h2><button id=back>返回报告</button></div><div class=guide>'+(r.k===5&&!Number.isFinite(r.half)?'旧版宽度缺失，按标称宽度重绘，成绩不可靠。':'')+r.extra+'</div><div class=arena><canvas id=field width=1200 height=540></canvas><div class=controls><button id=play>播放</button><select id=speed><option>1</option><option>0.25</option><option>2</option></select><input id=seek type=range min=0 step=1 max='+r.duration+'><code id=at></code></div><div id=log>'+r.events.map((a,i)=>'<button class=logline data-t='+a.t+'><span>#'+(i+1)+'　'+a.t+' ms</span><span>'+(a.x==null?'':a.x+', '+a.y)+'</span><span>'+a.result+(a.lead!=null?'　偏差 '+a.lead:'')+(a.shift?'　重排 '+a.shift:'')+(a.elapsed?'　'+a.elapsed+' ms':'')+'</span></button>').join('')+'</div></div>'
+ ctx=$('field').getContext('2d')
+ let playing=false,t=0,last
+ function paint(v){t=Math.min(v,r.duration);$('seek').value=t;$('at').textContent=fmt(t)+' / '+fmt(r.duration);draw(r,r.changes.findLast(a=>a.t<=t).s,t,true)}
+ function tick(v){if(!playing)return;paint(t+Math.max(0,v-last)*Number($('speed').value));last=v;if(t<r.duration)raf=requestAnimationFrame(tick);else{playing=false;$('play').textContent='播放'}}
+ $('play').onclick=()=>{cancelAnimationFrame(raf);playing=!playing;$('play').textContent=playing?'暂停':'播放';if(t>=r.duration)paint(0);last=performance.now();if(playing)raf=requestAnimationFrame(tick)}
+ $('seek').oninput=e=>{playing=false;$('play').textContent='播放';paint(+e.target.value)}
+ document.querySelectorAll('[data-t]').forEach(el=>el.onclick=()=>{playing=false;$('play').textContent='播放';paint(+el.dataset.t)})
+ $('back').onclick=report;paint(0)
+}
+$('history').onclick=()=>{view('history');let a=historyData();app.innerHTML='<h2>记录</h2>'+(a.length?a.map((s,i)=>'<div class="panel row sp"><span>'+s.date+'　'+(s.ranked?s.seed:'练习')+'　'+(s.full?'全程':names[s.runs[0].k])+'　'+s.runs.length+' 轮</span><button data-row='+i+'>查看报告</button></div>').join(''):'暂无记录');document.querySelectorAll('[data-row]').forEach(x=>x.onclick=()=>{S=a[+x.dataset.row];report()})}
+$('home').onclick=()=>{if(live)finish('主动结束');home()}
+$('full').hidden=!document.fullscreenEnabled
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+home()
+netLabel(measuring?'测量中':'已关闭');measure();setInterval(measure,5000)
+</script></html>

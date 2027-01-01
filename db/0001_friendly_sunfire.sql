@@ -1,0 +1,1 @@
+ALTER TABLE `best` ADD `elapsed` integer DEFAULT 0 NOT NULL;

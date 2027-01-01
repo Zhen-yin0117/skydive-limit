@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/4799d90c-2d09-43e5-991b-682129541834
+
 # Skydive Limit
 
 用八项计时挑战，观察 AI 从看见画面到完成操作需要多久。你也可以自己玩，比较人和 AI 在同一类任务上的表现。
